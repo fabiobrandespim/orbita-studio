@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Uma experiência interativa para explorar um modelo geométrico simplificado dos movimentos aparentes do Sol e da Lua.">
+  <title>Órbita — Laboratório Celeste</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Órbita, início"><span class="brand-mark">◉</span><span>ÓRBITA<span class="brand-sub"> / LABORATÓRIO CELESTE</span></span></a>
+    <div class="top-meta"><span class="live-dot"></span><span>SIMULAÇÃO INTERATIVA</span><span class="top-divider"></span><span id="clock">00:00:00</span></div>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow"><span class="eyebrow-line"></span> EXPLORADOR DE MODELOS</div>
+      <h1>O céu em <em>movimento.</em></h1>
+      <p class="intro-copy">Uma experiência visual para observar trajetórias, ciclos e alinhamentos entre dois corpos celestes.</p>
+    </section>
+
+    <section class="workspace">
+      <div class="stage-panel">
+        <div class="panel-head">
+          <div><div class="panel-kicker">01 — VISUALIZAÇÃO</div><h2>Mapa celeste</h2></div>
+          <div class="status-pill"><span class="live-dot"></span><span id="runStatus">EM EXECUÇÃO</span></div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="sky" aria-label="Simulação animada das trajetórias do Sol e da Lua"></canvas>
+          <div class="canvas-overlay overlay-top"><span id="cycleLabel">CICLO 001</span><span>VISTA SUPERIOR · MODELO ESQUEMÁTICO</span></div>
+          <div class="canvas-overlay overlay-bottom"><span><i class="legend-sun"></i> SOL</span><span><i class="legend-moon"></i> LUA</span><span><i class="legend-orbit"></i> TRAJETÓRIA</span></div>
+          <div class="crosshair-label north">N</div><div class="crosshair-label south">S</div>
+        </div>
+        <div class="transport">
+          <div class="transport-left">
+            <button class="icon-button primary" id="playBtn" aria-label="Pausar simulação" title="Pausar (espaço)"><span id="playIcon">Ⅱ</span></button>
+            <button class="icon-button" id="restartBtn" aria-label="Reiniciar simulação" title="Reiniciar">↺</button>
+            <div class="speed-control"><span>VELOCIDADE</span><select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+          </div>
+          <div class="transport-right"><span class="mono" id="elapsed">00:00</span><span class="transport-caption">TEMPO DE SIMULAÇÃO</span></div>
+        </div>
+      </div>
+
+      <aside class="control-panel">
+        <div class="panel-head control-heading"><div><div class="panel-kicker">02 — PARÂMETROS</div><h2>Instrumentos</h2></div><span class="tune-icon">⌘</span></div>
+        <div class="control-section">
+          <div class="section-title"><span class="sun-symbol">☼</span><span>Trajetória do Sol</span><span class="section-value" id="sunRadiusValue">270 u</span></div>
+          <label class="range-label" for="sunRadius"><span>Raio máximo</span><span>130 — 340</span></label>
+          <input id="sunRadius" type="range" min="180" max="340" value="270">
+          <div class="section-title second"><span class="moon-symbol">●</span><span>Trajetória da Lua</span><span class="section-value" id="moonRadiusValue">220 u</span></div>
+          <label class="range-label" for="moonRadius"><span>Raio máximo</span><span>160 — 340</span></label>
+          <input id="moonRadius" type="range" min="160" max="340" value="220">
+        </div>
+        <div class="control-section toggles">
+          <div class="section-title"><span class="grid-symbol">▦</span><span>Camadas visuais</span></div>
+          <label class="toggle-row"><span><b>Linhas de referência</b><small>Eixos cardeais</small></span><input type="checkbox" id="showAxes" checked><i></i></label>
+          <label class="toggle-row"><span><b>Círculos de latitude</b><small>Anéis concêntricos</small></span><input type="checkbox" id="showRings" checked><i></i></label>
+          <label class="toggle-row"><span><b>Rastros orbitais</b><small>Últimas posições</small></span><input type="checkbox" id="showTrails" checked><i></i></label>
+          <label class="toggle-row"><span><b>Identificações</b><small>Rótulos e coordenadas</small></span><input type="checkbox" id="showLabels" checked><i></i></label>
+        </div>
+        <div class="control-footer"><span class="footer-mark">✳</span><span>Altere os parâmetros em tempo real.<br>O céu responde a cada ajuste.</span></div>
+      </aside>
+    </section>
+
+    <section class="metrics">
+      <article class="metric-card"><div class="metric-label">POSIÇÃO DO SOL <span class="metric-icon sun-symbol">☼</span></div><div class="metric-value" id="sunCoords">—° <small>/ —°</small></div><div class="metric-foot">Ângulo · distância radial</div></article>
+      <article class="metric-card"><div class="metric-label">POSIÇÃO DA LUA <span class="metric-icon moon-symbol">●</span></div><div class="metric-value" id="moonCoords">—° <small>/ —°</small></div><div class="metric-foot">Ângulo · distância radial</div></article>
+      <article class="metric-card eclipse-card"><div class="metric-label">ALINHAMENTO <span class="metric-icon">◎</span></div><div class="metric-value" id="alignment">— <small>u</small></div><div class="metric-foot" id="alignmentNote">Distância entre os corpos</div></article>
+      <article class="metric-card"><div class="metric-label">CICLOS COMPLETOS <span class="metric-icon">↻</span></div><div class="metric-value" id="cycles">00</div><div class="metric-foot">Voltas do Sol no modelo</div></article>
+    </section>
+
+    <section class="lower-grid">
+      <article class="info-card">
+        <div class="panel-kicker">03 — SOBRE A EXPERIÊNCIA</div>
+        <h3>Um modelo para explorar.</h3>
+        <p>Esta aplicação recria e amplia a ideia do projeto original: representar o movimento do Sol e da Lua em trajetórias circulares variáveis, vistos de uma perspectiva superior. Ajuste os raios, observe os ciclos e acompanhe os alinhamentos.</p>
+        <div class="notice"><span>ⓘ</span><p><b>Nota sobre o modelo</b> — Esta é uma simulação geométrica simplificada, com finalidade visual e experimental. Não representa a descrição científica aceita do sistema Terra–Sol–Lua nem deve ser interpretada como evidência sobre a forma da Terra.</p></div>
+      </article>
+      <article class="info-card event-card">
+        <div class="panel-kicker">04 — REGISTRO DE EVENTOS</div>
+        <div class="event-head"><h3>Atividade recente</h3><button id="clearLog" class="text-button">LIMPAR</button></div>
+        <div id="eventLog" class="event-log"><div class="empty-event"><span>✧</span><p>Aguardando eventos da simulação…</p></div></div>
+      </article>
+    </section>
+    <footer><span>ÓRBITA <span class="footer-dot">●</span> LABORATÓRIO CELESTE</span><span>UMA EXPERIÊNCIA INTERATIVA · 2026</span><span>FEITO PARA EXPLORAR</span></footer>
+  </main>
+  <script src="src/app.js"></script>
+</body>
+</html>
